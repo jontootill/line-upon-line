@@ -243,5 +243,12 @@
     "prompt": "D&C 93:24",
     "answer": "Truth is knowledge of things as they are, and as they were, and as they are to come;",
     "tags": ["truth", "Doctrine and Covenants"]
+  },
+    {
+    "id": 211,
+    "type": "scripture",
+    "prompt": "Alma 28:13",
+    "answer": "The inequality of man is because of sin and transgression.",
+    "tags": ["book of mormon", "repentance", "trials", "plan of salvation"]
   }
 ]

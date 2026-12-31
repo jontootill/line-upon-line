@@ -1373,6 +1373,55 @@
     "prompt": "Elder Neil L Andersen, Courage Born of Our Faith in Jesus Christ, Gen Conf, Oct 2026",
     "answer": "I promise you that as you strengthen your faith in Jesus Christ by believing and following Him and keeping His commandments, your answers will come, your spiritual power will increase, and your courage in following Christ will define your eternal soul.",
     "tags": ["faith", "obedience"]
+  },
+  {
+    "id": 204,
+    "type": "quote",
+    "prompt": "Pres Dallin H Oaks, Kingdoms of glory, Gen Conf, Oct 2023",
+    "answer": "We have a loving Heavenly Father who will see that we receive every blessing and every advantage that our own desires and choices allow.",
+    "tags": ["god", "blessings", "agency", "plan of salvation"]
+  },
+  {
+    "id": 205,
+    "type": "quote",
+    "prompt": "Pres Russell M Nelson, Heart of the matter (2023), page 45",
+    "answer": "During this mortal life you get to choose which laws you are willing to obey—those of the celestial kingdom, or the terrestrial, or the telestial—and, therefore, in which kingdom of glory you will live forever.",
+    "tags": ["agency", "obedience", "eternal life", "plan of salvation"]
+  },
+  {
+    "id": 206,
+    "type": "quote",
+    "prompt": "Pres Russell M Nelson, Think celestial, Gen Conf, Oct 2023",
+    "answer": "The very things that will make your mortal life the best it can be are exactly the same things that will make your life throughout all eternity the best it can be!",
+    "tags": ["eternal life", "growth", "obedience", "plan of salvation"]
+  },
+  {
+    "id": 207,
+    "type": "quote",
+    "prompt": "Pres Russell M Nelson, Think celestial, Gen Conf, Oct 2023",
+    "answer": "How and where and with whom do you want to live forever? You get to choose.",
+    "tags": ["agency", "eternal life", "plan of salvation"]
+  },
+  {
+    "id": 208,
+    "type": "quote",
+    "prompt": "Elder Dieter F Uchtdorf, Waiting on the Road to Damascus, Gen Conf, Apr 2011",
+    "answer": "Often, the answer to our prayer does not come while we're on our knees but while we're on our feet serving the Lord and serving those around us.",
+    "tags": ["prayer", "service", "revelation", "disciple of christ"]
+  },
+  {
+    "id": 209,
+    "type": "quote",
+    "prompt": "Elder D Todd Christofferson, The Divine Gift of Repentance, Gen Conf, Oct 2011",
+    "answer": "We should pray for time and opportunity to work and strive and overcome.",
+    "tags": ["prayer", "repentance", "trials", "growth"]
+  },
+  {
+    "id": 210,
+    "type": "quote",
+    "prompt": "Elder Jeffrey R Holland, Motions of a hidden fire, Gen Conf, Apr 2024",
+    "answer": "God hears every prayer we offer and responds to each of them according to the path He has outlined for our perfection.",
+    "tags": ["prayer", "god", "revelation", "growth"]
   }
 
 ]
