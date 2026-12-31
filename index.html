@@ -20,6 +20,10 @@
 
     <!-- HOME: streak, calendar and topic choice -->
     <div id="home">
+      <div class="cfm-banner">
+        <button type="button" id="cfm-open" class="btn" hidden>This week's Come, Follow Me</button>
+      </div>
+
       <section class="panel" aria-labelledby="progress-heading">
         <h2 id="progress-heading">Your progress</h2>
 
@@ -97,6 +101,14 @@
         </div>
       </section>
     </div>
+
+    <!-- COME, FOLLOW ME: moved outside #home so hiding #home doesn't hide this -->
+    <section id="cfm-picker" class="panel" hidden>
+      <button id="cfm-back" type="button" class="btn">Back</button>
+      <h2 id="cfm-title">This week's Come, Follow Me</h2>
+      <p id="cfm-note">Choose one to learn today. It will be added to your review pool.</p>
+      <div id="cfm-options"></div>
+    </section>
 
     <!-- PLAY: study, then test -->
     <div id="play" hidden>

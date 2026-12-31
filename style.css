@@ -938,3 +938,104 @@ button:focus-visible,
     flex: 1 1 auto;
   }
 }
+
+/* ---------- Come, Follow Me ---------- */
+
+.cfm-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cfm-banner #cfm-open {
+  flex: 1 1 auto;
+  text-align: center;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--sheet));
+  font-weight: 600;
+}
+
+.cfm-banner #cfm-open:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+}
+
+
+#cfm-open:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+}
+
+#cfm-picker {
+  display: grid;
+  gap: 0.75rem;
+}
+
+#cfm-back {
+  justify-self: start;
+}
+
+#cfm-title {
+  margin: 0.25rem 0 0;
+}
+
+#cfm-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+#cfm-options {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.cfm-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--sheet);
+  overflow: hidden;
+}
+
+.cfm-badge {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.cfm-card p {
+  margin: 0;
+}
+
+/* Override the .sheet negative margins so the ruled quote stays inside the card */
+.cfm-card .quote {
+  margin: 0.25rem 0;
+  padding: 0 0.25rem;
+  font-size: 1.2rem;
+  line-height: 2.1rem;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(2.1rem - 1px),
+    var(--rule) calc(2.1rem - 1px)
+  );
+  background-size: 100% 2.1rem;
+}
+
+.cfm-card .btn {
+  justify-self: start;
+  margin-top: 0.25rem;
+}
+

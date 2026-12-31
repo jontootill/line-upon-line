@@ -1,21 +1,25 @@
 "use strict";
 
-/* Line upon line
-   Study a quote, then test yourself with a random game.
-   Quotes are read from data.json. Each item looks like:
-   { "id": 1, "type": "quote", "prompt": "Who, where, when",
-     "answer": "The text to learn", "tags": ["faith"] }
-*/
+
 
 // ---------- Settings ----------
 
 const LEVELS = ["easy", "medium", "hard"];
 
+const SCRIPTURE_WORKS = new Set([
+  "old testament",
+  "new testament",
+  "book of mormon",
+  "doctrine and covenants",
+  "pearl of great price",
+]);
+
+
 // Fill the gaps: share of words hidden
 const GAP_SHARE = { easy: 0.2, medium: 0.4, hard: 0.7 };
 
 // Spot the wrong word: how many words get swapped
-const SWAP_COUNT = { easy: 1, medium: 2, hard: 3 };
+const SWAP_COUNT = { easy: 2, medium: 3, hard: 5 };
 
 // Word jumble: how many extra pieces from other quotes are mixed in
 const DECOY_COUNT = { easy: 1, medium: 2, hard: 3 };
@@ -50,7 +54,7 @@ const TYPES = {
 };
 
 // Topics with fewer items than this are tucked under "Other topics"
-const MIN_TOPIC_SIZE = 3;
+const MIN_TOPIC_SIZE = 7;
 
 // ---- Settings you might want to change ----
 // How many quotes you work through in one go (one "round").
@@ -62,11 +66,11 @@ const TESTS_PER_QUOTE = 2;
 
 // Opposites used by "Spot the wrong word" so some swaps look believable.
 const SWAPS = {
-  more: "less", less: "more", increase: "decrease", easier: "harder",
-  love: "hate", good: "bad", best: "worst", better: "worse", true: "false",
-  light: "darkness", joy: "sorrow", always: "never", faith: "doubt",
-  strength: "weakness", eternal: "temporary", righteous: "wicked",
-  peace: "conflict", learn: "forget",
+  more: "increasing", less: "decreasing", increase: "more", easier: "weaker",
+  love: "enjoy", good: "great", best: "perfect", better: "good", true: "right",
+  light: "goodness", joy: "happiness", always: "usually", faith: "hope",
+  strength: "weakness", eternal: "forever", righteous: "goodness",
+  peace: "calm", learn: "remember",
 };
 
 const PREFS_KEY = "line-upon-line:prefs:v4";
@@ -92,6 +96,8 @@ const state = {
   fileStatus: {},     // type -> "ok" | "missing" | "broken"
   progress: {},       // item key -> { box, due, attempts, perfects, last }
   history: {},        // "2026-10-11" -> { new: [keys], reviewed: [keys] }
+  cfmSchedule: [],
+  cfmPicks: [],       // locked for this visit so the options don't reshuffle
   view: "home",       // "home" or "play"
 
   // the topic chooser
@@ -175,12 +181,85 @@ const el = {
   actionsBetween: $("actions-between"),
   nextTest: $("next-test"),
   sheet: $("quote-sheet"),
+  cfmOpen: $("cfm-open"),
+  cfmPicker: $("cfm-picker"),
+  cfmBack: $("cfm-back"),
+  cfmTitle: $("cfm-title"),
+  cfmOptions: $("cfm-options"),
   round: $("round"),
   roundSummary: $("round-summary"),
   roundList: $("round-list"),
   roundMore: $("round-more"),
   roundHome: $("round-home"),
 };
+
+function buildCfmPicks() {
+  const today = dayKey(new Date());
+  const week = state.cfmSchedule
+    .filter((w) => w.start <= today)
+    .sort((a, b) => b.start.localeCompare(a.start))[0];
+  if (!week) return null;
+
+  const tagKeys = (Array.isArray(week.tags) ? week.tags : []).map((t) => String(t).toLowerCase());
+  const matches = tagKeys.length
+    ? state.quotes.filter((q) => q.tagKeys.some((k) => tagKeys.includes(k)))
+    : [];
+  if (!matches.length) return null;
+
+  const unlearnedFirst = (list) => [
+    ...shuffle(list.filter((q) => boxOf(q) === 0)),
+    ...shuffle(list.filter((q) => boxOf(q) > 0)),
+  ];
+
+  const scriptures = unlearnedFirst(matches.filter((q) => q.type === "scripture"));
+  const quotes = unlearnedFirst(matches.filter((q) => q.type === "quote"));
+
+  const items = [];
+  if (scriptures.length) {
+    items.push(scriptures[0]);
+    if (quotes.length) items.push(quotes[0]);
+  } else {
+    items.push(...quotes.slice(0, 2));
+  }
+
+  return { week, items };
+}
+
+function openCfmPicker() {
+  const result = buildCfmPicks();
+  if (!result || !result.items.length) return;
+
+  state.cfmPicks = result.items;
+  el.cfmTitle.textContent = `Come, Follow Me: ${result.week.title}`;
+
+  el.cfmOptions.replaceChildren(
+    ...result.items.map((item) => {
+      const card = make("div", "cfm-card");
+      const badge = make("span", "cfm-badge", item.type === "scripture" ? "Scripture" : "Quote");
+      const prompt = make("p", "cfm-prompt", item.prompt || "");
+      const preview = make("p", "quote", item.answer);
+      const status = make(
+        "p",
+        "round-status",
+        boxOf(item) === 0 ? "New" : "Already in your review pool"
+      );
+      const btn = make("button", "btn btn-primary", `Learn this ${item.type}`);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        el.cfmPicker.hidden = true;
+        startPlay(item.type, [], "learn", [item]);
+      });
+
+      card.append(badge, prompt, preview, status, btn);
+      return card;
+    })
+  );
+
+  el.home.hidden = true;
+  el.play.hidden = true;
+  el.cfmPicker.hidden = false;
+}
+
 
 // ---------- Small helpers ----------
 
@@ -1058,6 +1137,8 @@ function renderHome() {
     })
   );
 
+  el.cfmOpen.hidden = !buildCfmPicks();
+
   el.dueText.textContent = all.due
     ? `${all.due} ${all.due === 1 ? "item is" : "items are"} due for review.`
     : "Nothing is due for review right now.";
@@ -1073,7 +1154,7 @@ function quotesOfType(type) {
   return state.quotes.filter((q) => q.type === type);
 }
 
-// [{ key, label, count }] for the topics used in a list, A to Z
+// [{ key, label, count }] for the topics used in a list, most to least
 function topicList(items) {
   const counts = new Map();
   for (const q of items) {
@@ -1081,8 +1162,9 @@ function topicList(items) {
   }
   return [...counts]
     .map(([key, count]) => ({ key, label: state.tagLabels.get(key), count }))
-    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
 }
+
 
 // "Faith", "Faith and Trials", "Faith, Trials and 3 more"
 function listNames(keys) {
@@ -1136,7 +1218,12 @@ function renderChooser() {
     return;
   }
 
-  const topics = topicList(items);
+  const allTopics = topicList(items);
+  const scopedTopics =
+    type === "scripture"
+      ? allTopics.filter((t) => SCRIPTURE_WORKS.has(t.key))
+      : allTopics;
+
   const selected = new Set(state.selection[type]);
   const query = state.search.trim().toLowerCase();
 
@@ -1144,16 +1231,21 @@ function renderChooser() {
   let others = [];
   if (query) {
     // Searching: one flat list of every match
-    main = topics.filter((t) => t.label.toLowerCase().includes(query));
+    main = allTopics.filter((t) => t.label.toLowerCase().includes(query));
+  } else if (type === "scripture") {
+    // Show every matching scripture volume, even if count is 1
+    main = scopedTopics;
   } else {
-    main = topics.filter((t) => t.count >= MIN_TOPIC_SIZE);
-    others = topics.filter((t) => t.count < MIN_TOPIC_SIZE);
+    main = scopedTopics.filter((t) => t.count >= MIN_TOPIC_SIZE);
+    others = scopedTopics.filter((t) => t.count < MIN_TOPIC_SIZE);
     if (!main.length) {
       // Everything is small, so there is nothing to tuck away
       main = others;
       others = [];
     }
   }
+
+
 
   el.chips.replaceChildren(...main.map((t) => makeChip(t, selected.has(t.key))));
   el.noMatch.hidden = !(query && !main.length);
@@ -1214,6 +1306,7 @@ function showHome() {
   state.ctrl = null;
   el.play.hidden = true;
   el.home.hidden = false;
+  el.cfmPicker.hidden = true;
   renderHome();
   try {
     window.scrollTo({ top: 0 });
@@ -1232,6 +1325,12 @@ function sessionPool() {
 }
 
 function buildDeck() {
+  if (Array.isArray(state.session.pinnedItems) && state.session.pinnedItems.length) {
+    state.deck = [...state.session.pinnedItems];
+    state.position = 0;
+    return;
+  }
+
   const pool = sessionPool();
   const { kind } = state.session;
 
@@ -1264,8 +1363,8 @@ function sessionLabel() {
   return listNames(tags);
 }
 
-function startPlay(type, tags, kind) {
-  state.session = { type, tags: [...tags], kind };
+function startPlay(type, tags, kind, pinnedItems = null) {
+  state.session = { type, tags: [...tags], kind, pinnedItems };
   buildDeck();
   if (!state.deck.length) {
     showHome();
@@ -1280,6 +1379,7 @@ function startPlay(type, tags, kind) {
   el.round.hidden = true;
   showQuote();
 }
+
 
 // =====================================================================
 // THE GAME FLOW: study -> test -> done
@@ -1523,6 +1623,10 @@ function wireUpControls() {
     event.preventDefault();
   });
 
+  el.cfmOpen.addEventListener("click", openCfmPicker);
+  el.cfmBack.addEventListener("click", showHome);
+
+
   // Search and topic chips
   el.search.addEventListener("input", () => {
     state.search = el.search.value;
@@ -1612,15 +1716,34 @@ function prepareTopics(quote) {
   return quote;
 }
 
+async function loadCfmSchedule() {
+  try {
+    const response = await fetch("cfm.json");
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    return Array.isArray(data) ? data.filter((w) => w && w.start) : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+
 async function init() {
   loadPrefs();
   loadProgress();
   loadHistory();
   wireUpControls();
 
-  const types = Object.keys(TYPES);
-  const results = await Promise.all(types.map(loadFile));
+    const types = Object.keys(TYPES);
+  const [results, cfmSchedule] = await Promise.all([
+    Promise.all(types.map(loadFile)),
+    loadCfmSchedule(),
+  ]);
   types.forEach((type, i) => (state.fileStatus[type] = results[i].status));
+
+    state.cfmSchedule = cfmSchedule;
+
 
   // data.json is required. The others are optional.
   const main = results[types.indexOf("quote")];
@@ -1644,5 +1767,6 @@ async function init() {
   syncControls();
   showHome();
 }
+
 
 init();
